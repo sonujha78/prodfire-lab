@@ -107,3 +107,13 @@ def get_order(order_id: int):
 @app.get("/metrics")
 def metrics():
     return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
+
+LEAK = []
+
+@app.post("/debug/leak")
+def leak():
+    # lab only: returns 404 unless the flag file exists inside the container
+    if not os.path.exists("/tmp/enable_leak"):
+        raise HTTPException(404)
+    LEAK.append(b"x" * (50 * 1024 * 1024))
+    return {"chunks": len(LEAK)}
