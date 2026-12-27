@@ -1,0 +1,2 @@
+#!/bin/sh
+docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git --staged --redact /repo

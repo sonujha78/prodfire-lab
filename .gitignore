@@ -1,0 +1,10 @@
+.env
+*.key
+*.pem
+age.txt
+__pycache__/
+.venv/
+*.tfstate
+*.tfstate.*
+.terraform/
+backups/
