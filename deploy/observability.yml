@@ -18,3 +18,11 @@ services:
       - ../observability/grafana/datasources:/etc/grafana/provisioning/datasources:ro
       - ../observability/grafana/providers:/etc/grafana/provisioning/dashboards:ro
       - ../observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+  loki:
+    image: grafana/loki:3.3.2
+  alloy:
+    image: grafana/alloy:v1.5.1
+    command: ["run", "/etc/alloy/config.alloy"]
+    volumes:
+      - ../observability/alloy.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
