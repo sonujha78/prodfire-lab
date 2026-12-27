@@ -13,3 +13,6 @@ groups:
         expr: rabbitmq_detailed_queue_messages_ready{queue="orders"} > 50
         for: 1m
         labels: {severity: warning}
+      - alert: ApiRestarted
+        expr: changes(process_start_time_seconds{job="api"}[5m]) > 0
+        labels: {severity: warning}
