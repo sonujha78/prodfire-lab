@@ -72,7 +72,7 @@ def ready():
 
 @app.post("/orders", status_code=201)
 def create_order(order: Order):
-    if BROKEN:
+    if BROKEN or os.getenv("FAIL_ORDERS") == "true":
         raise HTTPException(500, "broken release")
     with pool.connection() as db:
         order_id = db.execute(

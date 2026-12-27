@@ -8,3 +8,5 @@ __pycache__/
 *.tfstate.*
 .terraform/
 backups/
+deploy/state.env
+deploy/traefik/active.yml

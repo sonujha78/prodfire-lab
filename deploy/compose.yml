@@ -1,10 +1,8 @@
 name: prodfire
 
 x-app: &app
-  build: ../app
-  image: prodfire-app:local
   restart: unless-stopped
-  environment:
+  environment: &env
     DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/orders
     RABBITMQ_URL: amqp://app:${RABBITMQ_PASSWORD}@rabbitmq:5672/
     REDIS_URL: redis://redis:6379/0
@@ -14,17 +12,48 @@ x-app: &app
     redis: {condition: service_started}
 
 services:
-  api:
+  traefik:
+    image: traefik:v3.6
+    restart: unless-stopped
+    command:
+      - --entrypoints.web.address=:80
+      - --providers.file.directory=/etc/traefik/dynamic
+      - --providers.file.watch=true
+    ports: ["127.0.0.1:8000:80"]
+    volumes: ["./traefik:/etc/traefik/dynamic:ro"]
+
+  api-blue:
     <<: *app
-    ports: ["127.0.0.1:8000:8000"]
+    image: ${BLUE_IMAGE:-prodfire-app:local}
+    environment:
+      <<: *env
+      APP_VERSION: ${BLUE_VERSION:-local}
+      BROKEN: ${BLUE_BROKEN:-false}
+      FAIL_ORDERS: ${BLUE_FAIL_ORDERS:-false}
     mem_limit: 256m
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
-      interval: 10s
+      interval: 5s
+      retries: 3
+
+  api-green:
+    <<: *app
+    image: ${GREEN_IMAGE:-prodfire-app:local}
+    environment:
+      <<: *env
+      APP_VERSION: ${GREEN_VERSION:-local}
+      BROKEN: ${GREEN_BROKEN:-false}
+      FAIL_ORDERS: ${GREEN_FAIL_ORDERS:-false}
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=2)"]
+      interval: 5s
       retries: 3
 
   worker:
     <<: *app
+    build: ../app
+    image: prodfire-app:local
     command: ["python", "worker.py"]
     mem_limit: 128m
 
