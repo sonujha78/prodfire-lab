@@ -1,4 +1,5 @@
 name: prodfire
+include: [observability.yml]
 
 x-app: &app
   restart: unless-stopped
