@@ -55,8 +55,11 @@ services:
     <<: *app
     build: ../app
     image: prodfire-app:local
-    command: ["python", "worker.py"]
-    mem_limit: 128m
+    command: ["opentelemetry-instrument", "python", "worker.py"]
+    environment:
+      <<: *env
+      OTEL_SERVICE_NAME: orders-worker
+    mem_limit: 192m
 
   postgres:
     image: postgres:16-alpine
