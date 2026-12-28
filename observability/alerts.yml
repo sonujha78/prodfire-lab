@@ -20,3 +20,7 @@ groups:
         expr: node_filesystem_avail_bytes{mountpoint="/mnt/prodfire-disk"} / node_filesystem_size_bytes{mountpoint="/mnt/prodfire-disk"} < 0.15
         for: 30s
         labels: {severity: critical}
+      - alert: CertExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry - time() < 14 * 86400
+        for: 30s
+        labels: {severity: warning}

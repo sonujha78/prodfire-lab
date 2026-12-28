@@ -18,9 +18,10 @@ services:
     restart: unless-stopped
     command:
       - --entrypoints.web.address=:80
+      - --entrypoints.websecure.address=:443
       - --providers.file.directory=/etc/traefik/dynamic
       - --providers.file.watch=true
-    ports: ["127.0.0.1:8000:80"]
+    ports: ["127.0.0.1:8000:80", "127.0.0.1:8443:443"]
     volumes: ["./traefik:/etc/traefik/dynamic:ro"]
 
   api-blue:

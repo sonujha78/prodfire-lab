@@ -10,3 +10,5 @@ __pycache__/
 backups/
 deploy/state.env
 deploy/traefik/active.yml
+deploy/traefik/certs/
+deploy/traefik/tls.yml

@@ -1,0 +1,5 @@
+modules:
+  https:
+    prober: http
+    http:
+      tls_config: {insecure_skip_verify: true}
