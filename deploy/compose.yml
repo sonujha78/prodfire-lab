@@ -4,11 +4,12 @@ include: [observability.yml]
 x-app: &app
   restart: unless-stopped
   environment: &env
-    DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@postgres:5432/orders
+    DATABASE_URL: postgresql://app:${POSTGRES_PASSWORD}@pgbouncer:6432/orders
     RABBITMQ_URL: amqp://app:${RABBITMQ_PASSWORD}@rabbitmq:5672/
     REDIS_URL: redis://redis:6379/0
   depends_on:
     postgres: {condition: service_healthy}
+    pgbouncer: {condition: service_healthy}
     rabbitmq: {condition: service_healthy}
     redis: {condition: service_started}
 
@@ -74,6 +75,19 @@ services:
     volumes: ["pgdata:/var/lib/postgresql/data", "pgrepo:/var/lib/pgbackrest", "../postgres/pgbackrest.conf:/etc/pgbackrest/pgbackrest.conf:ro"]
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "app", "-d", "orders"]
+      interval: 5s
+      retries: 10
+
+  pgbouncer:
+    build: ../pgbouncer
+    image: prodfire-pgbouncer:local
+    restart: unless-stopped
+    environment:
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "6432"]
       interval: 5s
       retries: 10
 
