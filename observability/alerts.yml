@@ -16,3 +16,7 @@ groups:
       - alert: ApiRestarted
         expr: changes(process_start_time_seconds{job="api"}[5m]) > 0
         labels: {severity: warning}
+      - alert: DiskAlmostFull
+        expr: node_filesystem_avail_bytes{mountpoint="/mnt/prodfire-disk"} / node_filesystem_size_bytes{mountpoint="/mnt/prodfire-disk"} < 0.15
+        for: 30s
+        labels: {severity: critical}
