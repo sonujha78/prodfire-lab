@@ -24,3 +24,7 @@ groups:
         expr: probe_ssl_earliest_cert_expiry - time() < 14 * 86400
         for: 30s
         labels: {severity: warning}
+      - alert: ContainerMemoryHigh
+        expr: container_memory_working_set_bytes{name=~"prodfire-api.*"} / container_spec_memory_limit_bytes{name=~"prodfire-api.*"} > 0.8
+        for: 30s
+        labels: {severity: warning}
