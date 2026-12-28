@@ -21,3 +21,11 @@
         name: docker
         enabled: true
         state: started
+
+    - name: Check the lab certificate every day
+      ansible.builtin.cron:
+        name: prodfire cert renewal
+        user: "{{ lookup('env', 'USER') }}"
+        hour: "3"
+        minute: "0"
+        job: "{{ playbook_dir }}/../deploy/auto_renew.sh"

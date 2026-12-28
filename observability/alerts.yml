@@ -41,3 +41,7 @@ groups:
         expr: rabbitmq_detailed_queue_messages_ready{queue="orders.dead"} > 0
         for: 30s
         labels: {severity: warning}
+      - alert: DiskWillFillSoon
+        expr: predict_linear(node_filesystem_avail_bytes{mountpoint="/mnt/prodfire-disk"}[5m], 3600) < 0
+        for: 1m
+        labels: {severity: warning}
