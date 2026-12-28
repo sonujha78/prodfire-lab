@@ -1,2 +1,10 @@
-route: {receiver: default}
-receivers: [{name: default}]
+route:
+  receiver: local-webhook
+  group_by: [alertname]
+  group_wait: 10s
+  group_interval: 30s
+receivers:
+  - name: local-webhook
+    webhook_configs:
+      - url: http://alert-receiver:5001/
+        send_resolved: true

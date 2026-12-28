@@ -43,3 +43,7 @@ services:
       - /var/run:/var/run:ro
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
+  alert-receiver:
+    image: python:3.12-slim
+    command: ["python", "-u", "/webhook.py"]
+    volumes: ["../observability/webhook.py:/webhook.py:ro"]
