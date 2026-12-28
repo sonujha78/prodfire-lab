@@ -12,7 +12,8 @@ switch() {
   sleep 3
 }
 
-if grep -q api-blue traefik/active.yml 2>/dev/null; then OLD=blue NEW=green; else OLD=green NEW=blue; fi
+if grep -qE 'api-blue, weight: 0|api-green:8000' traefik/active.yml && ! grep -qE 'api-green, weight: 0' traefik/active.yml
+then OLD=green NEW=blue; else OLD=blue NEW=green; fi
 C=${NEW^^}
 sed -i "/^${C}_/d" state.env
 printf '%s_IMAGE=%s\n%s_VERSION=%s\n' "$C" "$IMAGE" "$C" "${IMAGE##*:}" >> state.env
