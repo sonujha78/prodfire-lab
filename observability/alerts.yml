@@ -37,3 +37,7 @@ groups:
           sum(rate(http_requests_total{status=~"5..",path!~"/health|/ready|/metrics"}[5m]))
             / sum(rate(http_requests_total{path!~"/health|/ready|/metrics"}[5m])) > (14.4 * 0.005)
         labels: {severity: critical}
+      - alert: DeadLetters
+        expr: rabbitmq_detailed_queue_messages_ready{queue="orders.dead"} > 0
+        for: 30s
+        labels: {severity: warning}
