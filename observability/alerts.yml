@@ -28,3 +28,12 @@ groups:
         expr: container_memory_working_set_bytes{name=~"prodfire-api.*"} / container_spec_memory_limit_bytes{name=~"prodfire-api.*"} > 0.8
         for: 30s
         labels: {severity: warning}
+      - alert: ErrorBudgetBurn
+        # SLO 99.5%: fire when the budget burns 14.4x too fast over both 1h and 5m
+        expr: |
+          sum(rate(http_requests_total{status=~"5..",path!~"/health|/ready|/metrics"}[1h]))
+            / sum(rate(http_requests_total{path!~"/health|/ready|/metrics"}[1h])) > (14.4 * 0.005)
+          and
+          sum(rate(http_requests_total{status=~"5..",path!~"/health|/ready|/metrics"}[5m]))
+            / sum(rate(http_requests_total{path!~"/health|/ready|/metrics"}[5m])) > (14.4 * 0.005)
+        labels: {severity: critical}
